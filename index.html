@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Елена Николаевна | Репетитор английского</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        bgDark: '#0B0014', // Очень темный фиолетовый
+                        cardBg: '#130526',
+                        neonPink: '#FF00FF',
+                        neonCyan: '#00F0FF',
+                        neonPurple: '#BC13FE',
+                    },
+                    boxShadow: {
+                        'neon-pink': '0 0 10px rgba(255, 0, 255, 0.5), 0 0 20px rgba(255, 0, 255, 0.3)',
+                        'neon-cyan': '0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.3)',
+                        'card-glow': '0 0 30px rgba(188, 19, 254, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0B0014; color: #fff; }
+        .gradient-text {
+            background: linear-gradient(to right, #FF00FF, #00F0FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-btn {
+            background: linear-gradient(90deg, #FF00FF 0%, #BC13FE 100%);
+        }
+        .gradient-border-pink {
+            position: relative;
+            background: #130526;
+            border: 2px solid #FF00FF;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
+        }
+        .gradient-border-cyan {
+            position: relative;
+            background: #130526;
+            border: 2px solid #00F0FF;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+        /* Скроллбар */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0014;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ИКОНКИ ---
+        const Icon = ({ path, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            Check: <polyline points="20 6 9 17 4 12" />,
+            Star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+            Clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+            User: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+            Video: <><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></>,
+            Book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+            Menu: <><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></>
+        };
+
+        const Logo = () => (
+            <div className="flex items-center gap-2 font-display font-bold text-xl tracking-wider cursor-pointer" onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}>
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center text-white text-xs">EN</div>
+                <span>ELENA<span className="text-neonPink">.ENG</span></span>
+            </div>
+        );
+
+        const Navbar = () => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    setIsScrolled(window.scrollY > 20);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const scrollTo = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    const headerOffset = 80;
+                    const elementPosition = element.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+                setMobileMenuOpen(false);
+            };
+
+            return (
+                <div className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-bgDark/90 backdrop-blur-md border-b border-white/10 shadow-lg py-3' : 'bg-transparent py-5'}`}>
+                    <nav className="flex justify-between items-center px-4 md:px-8 max-w-7xl mx-auto">
+                        <Logo />
+                        
+                        {/* Desktop Menu */}
+                        <div className="hidden md:flex gap-8 text-sm font-semibold tracking-wide text-gray-300">
+                            <button onClick={() => scrollTo('about')} className="hover:text-neonPink transition-colors">О репетиторе</button>
+                            <button onClick={() => scrollTo('formats')} className="hover:text-neonPink transition-colors">Форматы и цены</button>
+                            <button onClick={() => scrollTo('results')} className="hover:text-neonPink transition-colors">Результаты</button>
+                        </div>
+                        
+                        <div className="hidden md:block">
+                            <button 
+                                onClick={() => scrollTo('contact')}
+                                className="border border-neonCyan text-neonCyan px-6 py-2 rounded-full font-bold text-sm hover:bg-neonCyan hover:text-black transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+                                Записаться
+                            </button>
+                        </div>
+
+                         {/* Mobile Menu Button */}
+                         <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                            <Icon path={Icons.Menu} className="w-6 h-6" />
+                        </button>
+                    </nav>
+
+                    {/* Mobile Menu Dropdown */}
+                    {mobileMenuOpen && (
+                        <div className="md:hidden absolute top-full left-0 right-0 bg-bgDark border-b border-white/10 p-4 flex flex-col gap-4 shadow-2xl">
+                            <button onClick={() => scrollTo('about')} className="text-left py-2 hover:text-neonPink">О репетиторе</button>
+                            <button onClick={() => scrollTo('formats')} className="text-left py-2 hover:text-neonPink">Форматы и цены</button>
+                            <button onClick={() => scrollTo('results')} className="text-left py-2 hover:text-neonPink">Результаты</button>
+                            <button 
+                                onClick={() => scrollTo('contact')}
+                                className="w-full text-center gradient-btn text-white py-3 rounded-xl font-bold">
+                                Записаться
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Hero = () => (
+            <header className="relative pt-32 pb-20 px-4">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    {/* Левая часть - Текст */}
+                    <div className="space-y-8 z-10 order-2 lg:order-1">
+                        <div className="inline-block px-4 py-1 rounded-full border border-neonPink/50 bg-neonPink/10 text-neonPink text-xs font-bold uppercase tracking-widest">
+                            Английский легко и с радостью
+                        </div>
+                        
+                        <h1 className="font-display font-black text-4xl md:text-6xl leading-tight">
+                            Помогу заговорить <br/>
+                            по-английски <br/>
+                            <span className="gradient-text">уверенно и с удовольствием</span>
+                        </h1>
+
+                        <p className="text-gray-300 text-lg leading-relaxed max-w-lg">
+                            Кандидат филологических наук с 15-летним стажем. 
+                            Индивидуальные занятия для взрослых и детей. 
+                            Подготовка к экзаменам на 80+ и свободное общение.
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <button 
+                                onClick={() => {
+                                    const element = document.getElementById('contact');
+                                    const headerOffset = 80;
+                                    const elementPosition = element.getBoundingClientRect().top;
+                                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                                    window.scrollTo({top: offsetPosition, behavior: "smooth"});
+                                }}
+                                className="gradient-btn text-white font-bold py-4 px-8 rounded-full shadow-neon-pink transform hover:scale-105 transition-all">
+                                Записаться на пробный урок
+                            </button>
+                            <button 
+                                onClick={() => {
+                                    const element = document.getElementById('formats');
+                                    const headerOffset = 80;
+                                    const elementPosition = element.getBoundingClientRect().top;
+                                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                                    window.scrollTo({top: offsetPosition, behavior: "smooth"});
+                                }}
+                                className="border border-gray-600 text-gray-300 font-bold py-4 px-8 rounded-full hover:border-white hover:text-white transition-all">
+                                Посмотреть форматы
+                            </button>
+                        </div>
+                        
+                        <p className="text-neonCyan text-sm font-semibold flex items-center gap-2">
+                            <Icon path={Icons.Clock} className="w-4 h-4" />
+                            Осталось 3 места на вечерние занятия
+                        </p>
+                    </div>
+
+                    {/* Правая часть - Картинка */}
+                    <div className="relative z-10 flex justify-center lg:justify-end order-1 lg:order-2">
+                        {/* Измененный формат контейнера под горизонтальное фото (aspect-video) */}
+                        <div className="relative w-full aspect-video max-w-2xl">
+                            {/* Неоновая рамка */}
+                            <div className="absolute -inset-1 bg-gradient-to-tr from-neonCyan via-neonPurple to-neonPink rounded-[2rem] blur opacity-70"></div>
+                            <div className="relative h-full w-full bg-cardBg rounded-[2rem] border-2 border-white/10 overflow-hidden shadow-2xl">
+                                <img 
+                                    src="photo.jpg" 
+                                    alt="Елена Николаевна"
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.target.onerror = null; 
+                                        e.target.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
+                                    }}
+                                />
+                                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-6">
+                                    <p className="text-white font-display font-bold text-xl">Елена Николаевна</p>
+                                    <p className="text-neonCyan text-sm font-bold uppercase">Ваш опытный наставник</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Фоновые пятна */}
+                <div className="absolute top-0 left-1/4 w-96 h-96 bg-neonPurple/20 rounded-full blur-[120px] -z-0"></div>
+                <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-neonCyan/10 rounded-full blur-[120px] -z-0"></div>
+            </header>
+        );
+
+        const About = () => (
+            <section id="about" className="py-20 px-4">
+                <div className="max-w-7xl mx-auto">
+                    <div className="gradient-border-cyan rounded-3xl p-8 md:p-12 md:flex gap-12 items-center">
+                        <div className="md:w-1/2 mb-8 md:mb-0">
+                            <h2 className="font-display font-bold text-3xl mb-6">
+                                Немного обо мне и <br/>
+                                <span className="text-neonCyan">моих уроках</span>
+                            </h2>
+                            <p className="text-gray-300 mb-6 leading-relaxed">
+                                Привет! Меня зовут <b className="text-white">Елена</b>. Я помогаю ученикам полюбить английский, перестать бояться говорить и наконец использовать язык в жизни.
+                            </p>
+                            <div className="space-y-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-1 min-w-[20px] text-neonCyan"><Icon path={Icons.Check} className="w-5 h-5"/></div>
+                                    <p className="text-sm text-gray-300"><strong className="text-white">Кандидат филологических наук.</strong> Глубокое понимание структуры языка.</p>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-1 min-w-[20px] text-neonCyan"><Icon path={Icons.Check} className="w-5 h-5"/></div>
+                                    <p className="text-sm text-gray-300"><strong className="text-white">Опыт 15 лет.</strong> Знаю психологические трудности учеников и умею находить подход.</p>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-1 min-w-[20px] text-neonCyan"><Icon path={Icons.Check} className="w-5 h-5"/></div>
+                                    <p className="text-sm text-gray-300"><strong className="text-white">Результат.</strong> Мои ученики сдают экзамены на 80+ и свободно путешествуют.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+                                <p className="text-neonPink font-bold mb-2 text-sm uppercase">Для кого</p>
+                                <p className="text-sm">Взрослые, школьники (ОГЭ/ЕГЭ), дети (игровая форма).</p>
+                            </div>
+                            <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+                                <p className="text-neonPink font-bold mb-2 text-sm uppercase">Как проходят</p>
+                                <p className="text-sm">Zoom/Skype или Офлайн. Интерактивные задания, видео, диалоги.</p>
+                            </div>
+                            <div className="col-span-1 sm:col-span-2 flex flex-wrap gap-2 mt-2">
+                                <span className="px-3 py-1 rounded-full border border-gray-600 text-xs text-gray-400">Коммуникативная методика</span>
+                                <span className="px-3 py-1 rounded-full border border-gray-600 text-xs text-gray-400">Геймификация</span>
+                                <span className="px-3 py-1 rounded-full border border-gray-600 text-xs text-gray-400">Аутентичные материалы</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Pricing = () => (
+            <section id="formats" className="py-20 px-4">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-12">
+                        <h2 className="font-display font-bold text-3xl md:text-4xl">
+                            Форматы занятий и <br/>
+                            <span className="text-neonPink">стоимость</span>
+                        </h2>
+                        <div className="mt-4 md:mt-0 px-4 py-2 border border-neonCyan rounded-full text-neonCyan text-sm font-semibold shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+                            Прозрачно и без скрытых оплат
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {/* Card 1 */}
+                        <div className="gradient-border-pink rounded-3xl p-6 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+                            <div className="mb-4">
+                                <h3 className="font-bold text-xl mb-1">Индивидуально</h3>
+                                <p className="text-gray-400 text-xs">Максимальное внимание</p>
+                            </div>
+                            <div className="flex items-baseline gap-2 mb-6">
+                                <span className="text-3xl font-black">1500 ₽</span>
+                                <span className="text-gray-500 text-sm">/ 60 мин</span>
+                            </div>
+                            <ul className="space-y-3 mb-8 flex-1">
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPink">✓</span> Идеально для быстрых результатов</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPink">✓</span> Гибкий график</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPink">✓</span> Программа под ваши цели</li>
+                            </ul>
+                            <a href="#contact" className="w-full py-3 rounded-xl bg-white/10 text-center font-bold text-sm hover:bg-neonPink hover:text-white transition-colors">Выбрать</a>
+                        </div>
+
+                         {/* Card 2 */}
+                         <div className="gradient-border-pink rounded-3xl p-6 flex flex-col hover:-translate-y-2 transition-transform duration-300 border-neonPurple" style={{borderColor: '#BC13FE', boxShadow: '0 0 15px rgba(188, 19, 254, 0.2)'}}>
+                            <div className="mb-4">
+                                <h3 className="font-bold text-xl mb-1">Мини-группа</h3>
+                                <p className="text-gray-400 text-xs">2-3 человека</p>
+                            </div>
+                            <div className="flex items-baseline gap-2 mb-6">
+                                <span className="text-3xl font-black">от 1000 ₽</span>
+                                <span className="text-gray-500 text-sm">/ чел</span>
+                            </div>
+                            <ul className="space-y-3 mb-8 flex-1">
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPurple">✓</span> Больше общения и динамики</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPurple">✓</span> Игровой формат для детей</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonPurple">✓</span> Выгодная цена</li>
+                            </ul>
+                            <a href="#contact" className="w-full py-3 rounded-xl bg-white/10 text-center font-bold text-sm hover:bg-neonPurple hover:text-white transition-colors">Выбрать</a>
+                        </div>
+
+                         {/* Card 3 */}
+                         <div className="gradient-border-pink rounded-3xl p-6 flex flex-col hover:-translate-y-2 transition-transform duration-300 border-neonCyan" style={{borderColor: '#00F0FF', boxShadow: '0 0 15px rgba(0, 240, 255, 0.2)'}}>
+                            <div className="mb-4">
+                                <h3 className="font-bold text-xl mb-1">Подготовка к ОГЭ/ЕГЭ</h3>
+                                <p className="text-gray-400 text-xs">Интенсив</p>
+                            </div>
+                            <div className="flex items-baseline gap-2 mb-6">
+                                <span className="text-3xl font-black">1500 ₽</span>
+                                <span className="text-gray-500 text-sm">/ 60 мин</span>
+                            </div>
+                            <ul className="space-y-3 mb-8 flex-1">
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonCyan">✓</span> Разбор всех заданий экзамена</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonCyan">✓</span> Пробные тесты</li>
+                                <li className="text-sm text-gray-300 flex gap-2"><span className="text-neonCyan">✓</span> Гарантия результата 80+</li>
+                            </ul>
+                            <a href="#contact" className="w-full py-3 rounded-xl bg-white/10 text-center font-bold text-sm hover:bg-neonCyan hover:text-black transition-colors">Выбрать</a>
+                        </div>
+                    </div>
+                    
+                    <div className="mt-8 flex justify-center">
+                         <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full border border-neonPink/30 bg-neonPink/5 text-neonPink text-sm font-semibold">
+                            <Icon path={Icons.Star} className="w-4 h-4 fill-neonPink" />
+                            Скидка 10% при оплате блока из 8 занятий
+                         </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Reviews = () => (
+            <section id="results" className="py-20 px-4 bg-white/5">
+                <div className="max-w-7xl mx-auto">
+                    <h2 className="font-display font-bold text-3xl mb-12">Результаты учеников</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="p-8 rounded-3xl border border-neonCyan/30 bg-cardBg relative">
+                            <div className="absolute top-6 right-6 text-neonCyan opacity-50 text-4xl font-serif">"</div>
+                            <div className="mb-4">
+                                <p className="font-bold text-lg text-white">Мария, 27 лет</p>
+                                <p className="text-xs text-gray-400 uppercase">Взрослый ученик</p>
+                            </div>
+                            <p className="text-gray-300 text-sm leading-relaxed">
+                                "За полгода мы поднялись с уровня A2 до уверенного B1/B2. Перестала бояться созвонов с иностранцами и прошла собеседование в международной компании."
+                            </p>
+                        </div>
+                        <div className="p-8 rounded-3xl border border-neonCyan/30 bg-cardBg relative">
+                            <div className="absolute top-6 right-6 text-neonCyan opacity-50 text-4xl font-serif">"</div>
+                            <div className="mb-4">
+                                <p className="font-bold text-lg text-white">Алексей, 16 лет</p>
+                                <p className="text-xs text-gray-400 uppercase">Сдача ОГЭ</p>
+                            </div>
+                            <p className="text-gray-300 text-sm leading-relaxed">
+                                "Сдал ОГЭ на 5, хотя раньше не мог составить нормальное устное высказывание. Занятия проходят легко, но при этом очень продуктивно."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Contact = () => {
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                alert("Заявка отправлена! Елена Николаевна свяжется с вами.");
+            }
+
+            return (
+                <section id="contact" className="py-20 px-4">
+                    <div className="max-w-4xl mx-auto gradient-border-cyan rounded-3xl p-1 md:p-1">
+                        <div className="bg-cardBg rounded-[1.3rem] p-8 md:p-12">
+                            <div className="text-center mb-10">
+                                <h2 className="font-display font-black text-3xl mb-4 text-white">Записаться на пробный урок</h2>
+                                <p className="text-gray-400">Оставьте свои контакты, и я свяжусь с вами в течение дня в WhatsApp или Telegram.</p>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="space-y-4 max-w-md mx-auto">
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 mb-2 ml-2">ВАШЕ ИМЯ</label>
+                                    <input required type="text" placeholder="Например, Анна" className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-neonCyan focus:ring-1 focus:ring-neonCyan transition-all" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 mb-2 ml-2">TELEGRAM ИЛИ WHATSAPP</label>
+                                    <input required type="text" placeholder="@username или номер телефона" className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-neonCyan focus:ring-1 focus:ring-neonCyan transition-all" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 mb-2 ml-2">ВАША ЦЕЛЬ</label>
+                                    <select className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-neonCyan focus:ring-1 focus:ring-neonCyan transition-all appearance-none cursor-pointer">
+                                        <option className="bg-cardBg">Для ребенка / Школьная программа</option>
+                                        <option className="bg-cardBg">Подготовка к ОГЭ / ЕГЭ</option>
+                                        <option className="bg-cardBg">Для себя / Путешествий</option>
+                                        <option className="bg-cardBg">Для работы</option>
+                                    </select>
+                                </div>
+                                <button type="submit" className="w-full gradient-btn text-white font-bold py-4 rounded-xl shadow-neon-pink hover:shadow-[0_0_25px_rgba(255,0,255,0.6)] transform hover:-translate-y-1 transition-all mt-4">
+                                    Отправить заявку
+                                </button>
+                                <p className="text-center text-xs text-gray-600 mt-4">
+                                    Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="py-8 text-center text-gray-600 text-sm border-t border-white/5">
+                <p>&copy; 2024 Елена Николаевна. Репетитор по английскому языку.</p>
+            </footer>
+        );
+
+        const App = () => (
+            <div className="min-h-screen font-sans selection:bg-neonPink selection:text-white overflow-x-hidden">
+                <Navbar />
+                <Hero />
+                <About />
+                <Pricing />
+                <Reviews />
+                <Contact />
+                <Footer />
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
